@@ -182,3 +182,37 @@ class SaleItem(Base):
     unit_price = Column(Numeric(10, 2), default=0)
     product = relationship('Product', back_populates='items')
     order = relationship('SaleOrder', back_populates='items')
+
+class Supplier(Base):
+    __tablename__ = 'suppliers'
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    phone = Column(String(20))
+    address = Column(String(255))
+    contact_person = Column(String(50))
+    remark = Column(Text)
+    created_at = Column(DateTime, default=datetime.now)
+    purchase_orders = relationship('PurchaseOrder', back_populates='supplier')
+
+class PurchaseOrder(Base):
+    __tablename__ = 'purchase_orders'
+    id = Column(Integer, primary_key=True, index=True)
+    supplier_id = Column(Integer, ForeignKey('suppliers.id'))
+    total_amount = Column(Numeric(10, 2), default=0)
+    status = Column(String(20), default='pending')
+    remark = Column(Text)
+    received_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.now)
+    supplier = relationship('Supplier', back_populates='purchase_orders')
+    items = relationship('PurchaseItem', back_populates='order', cascade='all, delete-orphan')
+
+class PurchaseItem(Base):
+    __tablename__ = 'purchase_items'
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey('purchase_orders.id'))
+    product_id = Column(Integer, ForeignKey('products.id'))
+    quantity = Column(Integer, default=1)
+    unit_cost = Column(Numeric(10, 2), default=0)
+    original_quantity = Column(Integer, default=0)
+    product = relationship('Product')
+    order = relationship('PurchaseOrder', back_populates='items')

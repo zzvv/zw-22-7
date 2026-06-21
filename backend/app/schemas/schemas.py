@@ -311,3 +311,65 @@ class DashboardOut(BaseModel):
     recent_boardings: List[BoardingOut]
     upcoming_sessions: List[TrainingSessionOut]
     low_stock_products: List[ProductOut]
+
+class SupplierOut(BaseModel):
+    id: int
+    name: str
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    contact_person: Optional[str] = None
+    remark: Optional[str] = None
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class SupplierCreate(BaseModel):
+    name: str
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    contact_person: Optional[str] = None
+    remark: Optional[str] = None
+
+class PurchaseItemOut(BaseModel):
+    id: int
+    order_id: int
+    product_id: int
+    quantity: int
+    unit_cost: Decimal
+    original_quantity: int
+    product: Optional[ProductOut] = None
+    class Config:
+        from_attributes = True
+
+class PurchaseOrderOut(BaseModel):
+    id: int
+    supplier_id: int
+    total_amount: Decimal
+    status: str
+    remark: Optional[str] = None
+    received_at: Optional[datetime] = None
+    created_at: datetime
+    supplier: Optional[SupplierOut] = None
+    items: List[PurchaseItemOut] = []
+    class Config:
+        from_attributes = True
+
+class PurchaseItemCreate(BaseModel):
+    product_id: int
+    quantity: int = 1
+    unit_cost: Decimal = Decimal("0")
+
+class PurchaseItemUpdate(BaseModel):
+    product_id: int
+    quantity: int = 1
+    unit_cost: Decimal = Decimal("0")
+
+class PurchaseOrderCreate(BaseModel):
+    supplier_id: int
+    items: List[PurchaseItemCreate]
+    remark: Optional[str] = None
+
+class PurchaseOrderUpdate(BaseModel):
+    supplier_id: Optional[int] = None
+    items: Optional[List[PurchaseItemUpdate]] = None
+    remark: Optional[str] = None

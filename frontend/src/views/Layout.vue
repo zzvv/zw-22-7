@@ -30,6 +30,7 @@
           <template #title><el-icon><ShoppingBag /></el-icon><span>商城销售</span></template>
           <el-menu-item index="/products">商品库存</el-menu-item>
           <el-menu-item index="/sale-orders">销售订单</el-menu-item>
+          <el-menu-item index="/purchase-orders">采购管理</el-menu-item>
         </el-sub-menu>
         <el-menu-item index="/users" v-if="userStore.isAdmin"><el-icon><Setting /></el-icon><span>用户管理</span></el-menu-item>
       </el-menu>
@@ -71,6 +72,7 @@ const pageTitle = computed(() => {
     '/training-sessions': '课时安排',
     '/products': '商品库存',
     '/sale-orders': '销售订单',
+    '/purchase-orders': '采购管理',
     '/users': '用户管理',
   }
   return map[route.path] || '宠物寄养训练中心 CRM'

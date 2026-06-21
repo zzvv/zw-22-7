@@ -197,3 +197,40 @@ INSERT INTO products (name, category, price, stock, unit) VALUES
 ('冻干鸡肉粒', 'snack', 45, 50, '罐'),
 ('宠物沐浴露', 'daily', 68, 15, '瓶')
 ON DUPLICATE KEY UPDATE name=name;
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  phone VARCHAR(20),
+  address VARCHAR(255),
+  contact_person VARCHAR(50),
+  remark TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS purchase_orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  supplier_id INT,
+  total_amount DECIMAL(10,2) DEFAULT 0,
+  status VARCHAR(20) DEFAULT 'pending',
+  remark TEXT,
+  received_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+);
+
+CREATE TABLE IF NOT EXISTS purchase_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT,
+  product_id INT,
+  quantity INT DEFAULT 1,
+  unit_cost DECIMAL(10,2) DEFAULT 0,
+  original_quantity INT DEFAULT 0,
+  FOREIGN KEY (order_id) REFERENCES purchase_orders(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+INSERT INTO suppliers (name, phone, address, contact_person) VALUES
+('宠乐优供应商', '13900001111', '北京市朝阳区宠物产业园A座', '张经理'),
+('爱宠优选', '13900002222', '上海市浦东新区宠物用品批发市场', '李女士')
+ON DUPLICATE KEY UPDATE name=name;
