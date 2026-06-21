@@ -8,6 +8,10 @@ export function getPurchaseOrder(id) {
   return request.get(`/purchase-orders/${id}`)
 }
 
+export function getPurchaseOrderHistory(id) {
+  return request.get(`/purchase-orders/${id}/history`)
+}
+
 export function createPurchaseOrder(data) {
   return request.post('/purchase-orders', data)
 }

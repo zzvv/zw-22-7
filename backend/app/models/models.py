@@ -216,3 +216,15 @@ class PurchaseItem(Base):
     original_quantity = Column(Integer, default=0)
     product = relationship('Product')
     order = relationship('PurchaseOrder', back_populates='items')
+    history = relationship('PurchaseItemHistory', back_populates='item', cascade='all, delete-orphan')
+
+class PurchaseItemHistory(Base):
+    __tablename__ = 'purchase_item_history'
+    id = Column(Integer, primary_key=True, index=True)
+    item_id = Column(Integer, ForeignKey('purchase_items.id'))
+    change_type = Column(String(20), nullable=False)
+    before_quantity = Column(Integer, default=0)
+    after_quantity = Column(Integer, default=0)
+    remark = Column(String(255))
+    created_at = Column(DateTime, default=datetime.now)
+    item = relationship('PurchaseItem', back_populates='history')

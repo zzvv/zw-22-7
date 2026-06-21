@@ -230,6 +230,17 @@ CREATE TABLE IF NOT EXISTS purchase_items (
   FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
+CREATE TABLE IF NOT EXISTS purchase_item_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  item_id INT,
+  change_type VARCHAR(20) NOT NULL,
+  before_quantity INT DEFAULT 0,
+  after_quantity INT DEFAULT 0,
+  remark VARCHAR(255),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (item_id) REFERENCES purchase_items(id)
+);
+
 INSERT INTO suppliers (name, phone, address, contact_person) VALUES
 ('宠乐优供应商', '13900001111', '北京市朝阳区宠物产业园A座', '张经理'),
 ('爱宠优选', '13900002222', '上海市浦东新区宠物用品批发市场', '李女士')

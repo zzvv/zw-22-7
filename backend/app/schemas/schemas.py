@@ -338,6 +338,18 @@ class PurchaseItemOut(BaseModel):
     unit_cost: Decimal
     original_quantity: int
     product: Optional[ProductOut] = None
+    history: List['PurchaseItemHistoryOut'] = []
+    class Config:
+        from_attributes = True
+
+class PurchaseItemHistoryOut(BaseModel):
+    id: int
+    item_id: int
+    change_type: str
+    before_quantity: int
+    after_quantity: int
+    remark: Optional[str] = None
+    created_at: datetime
     class Config:
         from_attributes = True
 

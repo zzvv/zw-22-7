@@ -26,12 +26,13 @@
         <template #default="{ row }">{{ row.received_at ? fmtDate(row.received_at) : '-' }}</template>
       </el-table-column>
       <el-table-column prop="remark" label="备注" show-overflow-tooltip />
-      <el-table-column label="操作" width="280">
+      <el-table-column label="操作" width="340">
         <template #default="{ row }">
           <el-button size="small" text type="primary" v-if="row.status === 'pending'" @click="receive(row.id)">确认收货</el-button>
           <el-button size="small" text type="warning" v-if="row.status !== 'cancelled'" @click="cancel(row.id)">取消</el-button>
           <el-button size="small" text v-if="row.status !== 'cancelled'" @click="openDialog(row)">编辑</el-button>
           <el-button size="small" text @click="viewItems(row)">明细</el-button>
+          <el-button size="small" text type="info" @click="viewHistory(row)">变更历史</el-button>
           <el-button size="small" text type="danger" v-if="row.status !== 'received'" @click="remove(row.id)">删除</el-button>
         </template>
       </el-table-column>
@@ -63,12 +64,49 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="itemsVisible" title="采购明细" width="520px">
+    <el-dialog v-model="itemsVisible" title="采购明细" width="560px">
       <el-table :data="selectedItems" size="small" border>
         <el-table-column prop="product.name" label="商品" />
-        <el-table-column prop="original_quantity" label="原数量" width="90" />
+        <el-table-column prop="original_quantity" label="原始数量" width="90">
+          <template #default="{ row }">
+            <el-tag size="small" type="info" effect="plain">{{ row.original_quantity }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="quantity" label="当前数量" width="90" />
         <el-table-column prop="unit_cost" label="进价" width="100" />
+        <el-table-column label="变更次数" width="90">
+          <template #default="{ row }">
+            <el-tag size="small" type="warning" v-if="row.history && row.history.length > 1">{{ row.history.length }}</el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div style="margin-top: 10px; font-size: 12px; color: #909399;">
+        * 原始数量为采购单创建时的初始进货数量，修改不会影响此值
+      </div>
+    </el-dialog>
+
+    <el-dialog v-model="historyVisible" title="采购单变更历史" width="600px">
+      <el-table :data="historyList" size="small" border>
+        <el-table-column prop="created_at" label="时间" width="160">
+          <template #default="{ row }">{{ fmtDate(row.created_at) }}</template>
+        </el-table-column>
+        <el-table-column label="变更类型" width="100">
+          <template #default="{ row }">
+            <el-tag :type="changeTypeColor(row.change_type)" size="small">{{ changeTypeText(row.change_type) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="item_id" label="明细ID" width="80" />
+        <el-table-column prop="before_quantity" label="变更前" width="80" />
+        <el-table-column prop="after_quantity" label="变更后" width="80" />
+        <el-table-column label="数量变化" width="80">
+          <template #default="{ row }">
+            <span :style="{ color: row.after_quantity - row.before_quantity >= 0 ? '#67c23a' : '#f56c6c' }">
+              {{ row.after_quantity - row.before_quantity >= 0 ? '+' : '' }}{{ row.after_quantity - row.before_quantity }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="remark" label="说明" show-overflow-tooltip />
       </el-table>
     </el-dialog>
 
@@ -111,7 +149,8 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   listPurchaseOrders, createPurchaseOrder, updatePurchaseOrder,
-  receivePurchaseOrder, cancelPurchaseOrder, deletePurchaseOrder
+  receivePurchaseOrder, cancelPurchaseOrder, deletePurchaseOrder,
+  getPurchaseOrderHistory
 } from '../api/purchaseOrder.js'
 import { listSuppliers, createSupplier, updateSupplier, deleteSupplier } from '../api/supplier.js'
 import { listProducts } from '../api/product.js'
@@ -123,6 +162,8 @@ const filterStatus = ref('')
 const dialogVisible = ref(false)
 const itemsVisible = ref(false)
 const selectedItems = ref([])
+const historyVisible = ref(false)
+const historyList = ref([])
 const editingOrder = ref(null)
 const form = ref({ items: [] })
 
@@ -144,6 +185,32 @@ function statusText(s) {
 function statusType(s) {
   const map = { pending: 'warning', received: 'success', cancelled: 'info' }
   return map[s] || ''
+}
+
+function changeTypeText(t) {
+  const map = {
+    create: '创建',
+    receive: '收货入库',
+    adjust: '数量调整',
+    add: '新增商品',
+    remove: '移除商品',
+    cancel: '取消',
+    cancel_rollback: '取消回滚'
+  }
+  return map[t] || t
+}
+
+function changeTypeColor(t) {
+  const map = {
+    create: 'primary',
+    receive: 'success',
+    adjust: 'warning',
+    add: 'success',
+    remove: 'danger',
+    cancel: 'info',
+    cancel_rollback: 'danger'
+  }
+  return map[t] || ''
 }
 
 function fmtDate(d) {
@@ -222,6 +289,11 @@ async function cancel(id) {
 function viewItems(row) {
   selectedItems.value = row.items || []
   itemsVisible.value = true
+}
+
+async function viewHistory(row) {
+  historyList.value = await getPurchaseOrderHistory(row.id)
+  historyVisible.value = true
 }
 
 async function remove(id) {
